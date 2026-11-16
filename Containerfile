@@ -18,6 +18,7 @@ RUN --mount=type=cache,dst=/var/cache/rpm-ostree \
     dnf5 -y copr enable -y bazzite-org/bazzite && \
     dnf5 -y install \
         bpftrace \
+        btrbk \
         code \
         corectrl \
         direnv \
