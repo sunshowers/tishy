@@ -1,4 +1,9 @@
 ARG SOURCE_IMAGE=bazzite
+ARG KERNEL_REF=ghcr.io/sunshowers/kernel-tishy:latest-f45-x86_64
+
+# This image holds Bazzite's kernel, rebuilt with a few extra patches, as RPMs
+# at the image root. install-kernel-tishy.sh installs them over Bazzite's own.
+FROM ${KERNEL_REF} AS kernel
 
 FROM ghcr.io/ublue-os/${SOURCE_IMAGE}:latest AS tishy-base
 
@@ -44,8 +49,10 @@ FROM tishy-base AS tishy
 
 ## Install other new packages
 COPY system_files /
-RUN --mount=type=cache,dst=/var/cache/rpm-ostree \
+RUN --mount=type=bind,from=kernel,src=/,dst=/rpms/kernel \
+    --mount=type=cache,dst=/var/cache/rpm-ostree \
     --mount=type=cache,dst=/var/cache/libdnf5 \
+    /tmp/install-kernel-tishy.sh && \
     /tmp/install-brave.sh && \
     dnf5 -y copr enable wezfurlong/wezterm-nightly && \
     dnf5 -y copr enable scottames/ghostty && \
