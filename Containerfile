@@ -13,10 +13,13 @@ COPY system_files /
 
 ## Add base packages
 
+# Enable the fedora-multimedia repo. Bazzite installs openh264 from that repo,
+# but leaves it disabled.  Fedora's firefox then requires mozilla-openh264,
+# which only that repo can provide here.
 RUN --mount=type=cache,dst=/var/cache/rpm-ostree \
     --mount=type=cache,dst=/var/cache/libdnf5 \
     dnf5 -y copr enable -y bazzite-org/bazzite && \
-    dnf5 -y install \
+    dnf5 -y install --enablerepo=fedora-multimedia \
         bpftrace \
         btrbk \
         code \
